@@ -1,31 +1,13 @@
-# Toolchain profile: quarto-extension
+# Profile
 
-<!-- A cairn *toolchain profile*: the language/toolchain-specific slots the
-     operational skills read. cairn-init instantiates this into the repo's
-     `cairn/PROFILE.md`. The oracle / Validation doctrine is UNIVERSAL and
-     deliberately NOT a slot here — it is the orthogonal domain axis
-     (D-024/D-025), stated once in skills/shared/validation-doctrine.md
-     (referenced from tracking-rules). All seven `## <slot>` sections
-     are defined; cairn_validate FAILs on a missing or empty slot. -->
+## Verify
 
-The Quarto extension toolchain: a repo whose deliverable is a Quarto extension
-under `_extensions/<name>/` (a filter, shortcode, format, or project type),
-installed with `quarto add <owner>/<repo>`. Quarto 1.10 installs from the
-branch named `main`, so in a repo whose default branch is `main` a merge
-reaches users at once. A `v<version>` tag and a GitHub release mark the
-version for `quarto add <owner>/<repo>@v<version>` and the releases page.
-Selected by `cairn-init` when `_extensions/*/_extension.yml` (or `.yaml`) is
-present and no language, plugin, or `Dockerfile` marker is. With a
-`Dockerfile`, the disambiguation gate asks.
-
-## verify
 Run by `/milestone-implement` (per task) and `/hotfix` (gate-lite). Run
 `python3 _tests/check_aria.py`, which renders `_tests/aria.qmd` and checks the
 attributes of each icon and the render's lordicon warnings. It must exit 0. Then run `quarto render` at the
 repo root, which renders the demo site into `docs/`. Then open each changed demo page in a browser and make
 sure that its icons load and animate. After a player change, run `npm run build` first.
 
-## consistency-gate
 Toolchain checks `/milestone-review` runs *in addition to* the universal
 cairn-file checks (`cairn_validate`, coverage completeness, `cairn_impact`):
 - Every version marker that `release-walk` names holds the same version.
@@ -36,16 +18,13 @@ cairn-file checks (`cairn_validate`, coverage completeness, `cairn_impact`):
   This holds where the series already has an entry. A milestone is in a series when its work log carries a `feature series:` line.
   A milestone before the series' last with no user-visible change needs no entry.
 
-## test-doctrine
-Test expectations layered on the universal "What gets a test" rules in
-tracking-rules. An extension is checked by rendering, not by calling functions:
-- A filter or shortcode change is tested by rendering a fixture document that
-  uses it and checking the output (a string in the HTML, or a snapshot of it).
-- A bug fix gets a fixture document that renders wrong before the fix.
-- A change to a shipped asset (JavaScript, CSS) that browsers cache by path
-  raises the version wherever the repo ties the asset path to it.
+## Changelog
 
-## release-walk
+`CHANGELOG.md` (D-002), at the repo root, with one `## <version>` section per
+version, newest first (created by M002).
+
+## Release
+
 The release procedure `/cairn-release` follows. Here the version rises in each
 shipping merge (D-001), so the tag-only arm is the usual one. The version marker is
 `version:` in `_extensions/<name>/_extension.yml` (or `.yaml`). A repo that
@@ -91,28 +70,3 @@ commits (`start`), and whether a `v<version>` tag exists.
   Where the `origin` remote is GitHub and `gh` is available, the handoff
   provides a `gh release create` command with these notes. cairn never runs
   it (the universal step 4). No registry step: the tag is the release.
-
-## init-detection
-Recognized by `cairn-init` from `_extensions/*/_extension.yml` or
-`_extensions/*/_extension.yaml`. The repo must also have no `DESCRIPTION`, no
-`pyproject.toml`/`setup.py`/`setup.cfg`, and no
-`.claude-plugin/plugin.json`/`.claude-plugin/marketplace.json`. It ranks ahead
-of docker-image and generic. A repo that also carries a language, plugin, or
-`Dockerfile` marker is a hybrid: cairn-init runs the disambiguation gate.
-
-## greenfield-openers
-Openers `cairn-init` asks in a new or empty extension repo, on top of the
-universal openers (distribution ambition and numeric-work oracles):
-- **Extension type?** Filter, shortcode, format, or project type.
-  - Lands in: DESIGN Purpose and the verify render's fixture document.
-- **When does the version rise?** At release (reversible default), or at each
-  merge that changes a shipped asset, when browsers cache that asset by a path
-  that holds the version.
-  - Consequence: at merge, the close hands over the tag commands (owner mode,
-    `/milestone-review` step 10); the tag-only arm tags only the tip's version,
-    so earlier untagged ones stay so. At release, the release-time arm raises it.
-  - Lands in: CLAUDE.md conventions and the `release-walk` marker list.
-
-## changelog
-`CHANGELOG.md` (D-002), at the repo root, with one `## <version>` section per
-version, newest first (created by M002).
